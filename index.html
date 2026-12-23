@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Booth Blitz — 60-Second Aim Challenge</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Booth Blitz: a 60-second aim-and-reaction game built for the expo floor. Hit blue targets, grab gold, dodge bombs, chase the combo. Runs offline in one file.">
+    <title>Booth Blitz — 60-Second Expo Floor Aim Challenge</title>
     <style>
         :root {
             --bg: #fafaf9;
@@ -175,7 +176,7 @@
             border-radius: var(--radius);
             overflow: hidden;
             cursor: crosshair;
-            touch-action: manipulation;
+            touch-action: none;
             user-select: none;
         }
 
@@ -444,6 +445,43 @@
             filter: brightness(1.08);
         }
 
+        .btn, .icon-btn, .name-row input {
+            min-height: 44px;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .house-line {
+            font-size: 13px;
+            color: var(--muted);
+            max-width: 420px;
+            line-height: 1.55;
+        }
+
+        .house-line strong {
+            color: var(--ink);
+        }
+
+        .end-note {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 400px;
+            line-height: 1.55;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .float-score, .target.pop {
+                animation: none;
+            }
+
+            .timebar i {
+                transition: none;
+            }
+        }
+
         .btn.ghost {
             background: var(--surface);
             color: var(--ink);
@@ -515,7 +553,7 @@
 
         .name-row input {
             font: inherit;
-            font-size: 15px;
+            font-size: 16px;
             padding: 10px 12px;
             border: 1px solid var(--line);
             border-radius: 8px;
@@ -602,8 +640,25 @@
                 font-size: 34px;
             }
 
+            .overlay {
+                padding: 20px 16px;
+                gap: 10px;
+                overflow-y: auto;
+            }
+
             .arena {
-                height: 400px;
+                height: min(460px, 68dvh);
+                min-height: 360px;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .name-row input {
+                width: 100%;
+                max-width: 320px;
             }
 
             .stat .value {
@@ -620,11 +675,11 @@
 <div class="wrap">
     <header>
         <div class="brand">Booth <span>Blitz</span></div>
-        <div class="tagline">60 seconds. How sharp are your reflexes?</div>
+        <div class="tagline">The 60-second expo floor challenge — step up, how sharp are your reflexes?</div>
     </header>
 
     <!-- HUD -->
-    <div class="hud" role="status" aria-label="Game status">
+    <div class="hud" aria-label="Game status">
         <div class="stat">
             <div class="label">Score</div>
             <div class="value" id="hud-score">0</div>
@@ -645,44 +700,52 @@
             <div class="label">Combo</div>
             <div class="value" id="hud-combo">×1</div>
         </div>
-        <button class="icon-btn" id="btn-pause" title="Pause (P)" aria-label="Pause game" disabled>❚❚</button>
+        <button class="icon-btn" id="btn-pause" title="Pause (P or Esc)" aria-label="Pause game" disabled>❚❚</button>
         <button class="icon-btn" id="btn-mute" title="Mute sound (M)" aria-label="Mute sound" aria-pressed="false">♪
         </button>
         <div class="timebar" aria-hidden="true"><i id="timebar-fill"></i></div>
     </div>
 
     <!-- Arena -->
-    <div class="arena" id="arena" aria-label="Playfield">
+    <div class="arena" id="arena" role="application" aria-label="Booth Blitz playfield. Click or tap blue and gold targets; avoid bombs.">
+        <p class="sr-only" id="sr-announce" role="status" aria-live="polite"></p>
         <div class="grid-hint" aria-hidden="true"></div>
 
         <!-- Start overlay -->
-        <div class="overlay" id="overlay-start">
-            <h1>Booth <b>Blitz</b></h1>
-            <p class="pitch">A 60-second aim-and-reaction sprint built for a live event booth — hit the targets, dodge
-                the bombs, chase the combo.</p>
+        <div class="overlay" id="overlay-start" role="dialog" aria-labelledby="start-title">
+            <h1 id="start-title">Booth <b>Blitz</b></h1>
+            <p class="pitch">A 60-second aim-and-reaction sprint built for the expo floor — the kind of
+                game that stops foot traffic in Las Vegas, Berlin, or Austin. Hit the targets, dodge
+                the bombs, chase the combo, hand the mouse to the next person in line.</p>
             <ul class="howto">
                 <li><strong>Click / tap</strong> the blue targets: <strong>+10</strong> points each.</li>
-                <li><strong>Gold targets</strong> are smaller and faster: <strong>+25</strong> points.</li>
-                <li><strong>Never hit the bombs</strong> — they cost 15 points and break your combo. Missing a shot
-                    breaks it too.
-                </li>
+                <li><strong>Gold targets</strong> are smaller and vanish faster: <strong>+25</strong> points.</li>
+                <li><strong>Never hit the bombs</strong> — they cost 15 points and reset your combo.
+                    Missing a shot resets it too.</li>
+                <li><strong>Combo:</strong> every 8 hits in a row raises your multiplier, up to
+                    <strong>×5</strong>. That multiplier is where big scores come from.</li>
             </ul>
-            <p class="best-line">Best score: <strong id="start-best">0</strong></p>
-            <button class="btn" id="btn-start">Start — 60 seconds</button>
-            <p class="hint">Press <kbd>Space</kbd> to start · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+            <p class="house-line">House scores to beat: <strong>Maya (Austin) 720</strong> ·
+                <strong>Jonas (Berlin) 640</strong> · <strong>Priya (Toronto) 580</strong>.
+                900+ earns the S grade.</p>
+            <p class="best-line">Your best score on this device: <strong id="start-best">0</strong></p>
+            <button class="btn" id="btn-start">Step up — start 60 seconds</button>
+            <p class="hint">Press <kbd>Space</kbd> to start · <kbd>P</kbd> / <kbd>Esc</kbd> pause · <kbd>M</kbd> mute · Mouse or touch</p>
         </div>
 
         <!-- Pause overlay -->
-        <div class="overlay" id="overlay-pause" hidden>
-            <h2>Paused</h2>
-            <p class="pitch">Take a breath. Your combo is waiting.</p>
+        <div class="overlay" id="overlay-pause" hidden role="dialog" aria-labelledby="pause-title">
+            <h2 id="pause-title">Paused</h2>
+            <p class="pitch">Take a breath — grab a coffee, check your badge. Your combo is right where
+                you left it.</p>
             <button class="btn" id="btn-resume">Resume</button>
             <button class="btn ghost" id="btn-restart-pause">Restart</button>
         </div>
 
         <!-- End overlay -->
-        <div class="overlay" id="overlay-end" hidden>
-            <h2>Time's up!</h2>
+        <div class="overlay" id="overlay-end" hidden role="dialog" aria-labelledby="end-title">
+            <h2 id="end-title">Time's up!</h2>
+            <p class="end-note" id="end-note"></p>
             <div class="grade" id="end-grade" aria-label="Grade">C</div>
             <div class="result-grid">
                 <div class="stat">
@@ -703,20 +766,24 @@
                 </div>
             </div>
             <div class="board">
-                <h3>Top 5 — this device</h3>
+                <h3>Booth leaderboard — top 5 on this device</h3>
                 <ol id="board-list"></ol>
             </div>
             <div class="name-row" id="name-row">
-                <input id="input-name" type="text" maxlength="16" value="Player"
+                <input id="input-name" type="text" maxlength="16" value="Player" autocomplete="off"
+                       placeholder="Your name, e.g. Alex from Denver"
                        aria-label="Your name for the leaderboard">
                 <button class="btn" id="btn-save-score">Save my score</button>
             </div>
-            <button class="btn ghost" id="btn-again">Play again</button>
+            <button class="btn ghost" id="btn-again">Play again — beat that score</button>
+            <p class="hint">Press <kbd>Space</kbd> to play again</p>
         </div>
     </div>
 
     <footer>
-        Built for the Cloud9 x JetBrains hackathon · Runs entirely offline — no accounts, no tracking, no network.<br>
+        Built for the Cloud9 x JetBrains hackathon · Made for trade-show booths and conference
+        hallways: runs entirely offline — no accounts, no tracking, no network, so venue Wi-Fi
+        can't ruin a round.<br>
         Best played with a mouse or touch. Your best score and leaderboard live only in this browser.
     </footer>
 </div>
@@ -761,6 +828,8 @@
         endCombo: document.getElementById("end-combo"),
         endHits: document.getElementById("end-hits"),
         board: document.getElementById("board-list"),
+        endNote: document.getElementById("end-note"),
+        announce: document.getElementById("sr-announce"),
         nameRow: document.getElementById("name-row"),
         nameInput: document.getElementById("input-name"),
     };
@@ -1068,6 +1137,11 @@
         els.start.hidden = which !== "start";
         els.pause.hidden = which !== "pause";
         els.end.hidden = which !== "end";
+        var focusId = which === "pause" ? "btn-resume" : (which === "end" ? "btn-again" : null);
+        if (focusId) {
+            var el = document.getElementById(focusId);
+            if (el) setTimeout(function () { el.focus({preventScroll: true}); }, 30);
+        }
     }
 
     function startGame() {
@@ -1134,7 +1208,15 @@
         var prevBest = bestScore();
         if (score > prevBest) saveJSON(LS_BEST, score);
 
-        els.grade.textContent = gradeFor(score);
+        var grade = gradeFor(score);
+        els.grade.textContent = grade;
+        els.grade.setAttribute("aria-label", "Grade " + grade);
+        els.endNote.textContent =
+            grade === "S" ? "S grade — booth-champion territory. Put your name on the board and make the next player earn it." :
+            grade === "A" ? "A grade — a genuinely sharp round. One cleaner combo streak and the S is yours." :
+            grade === "B" ? "B grade — solid expo-floor form. Protect the combo: a miss costs more than a slow hit." :
+            "Warm-up round. Chase accuracy first — every 8 clean hits raises your multiplier toward ×5.";
+        if (els.announce) els.announce.textContent = "Time's up. Final score " + score + ", grade " + grade + ".";
         els.endScore.textContent = score;
         els.endAcc.textContent = shots ? Math.round(100 * hits / shots) + "%" : "—";
         els.endCombo.textContent = "×" + multOfStreak(bestStreak);
@@ -1154,7 +1236,7 @@
         els.board.innerHTML = "";
         if (!board.length) {
             var li = document.createElement("li");
-            li.innerHTML = '<span>No scores yet — be the first.</span>';
+            li.innerHTML = '<span>No scores on this booth yet — be the first name on the board.</span>';
             els.board.appendChild(li);
             return;
         }
@@ -1208,7 +1290,11 @@
     arena.addEventListener("pointerdown", onArenaMiss);
 
     document.addEventListener("keydown", function (e) {
-        if (e.code === "Space") {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "Escape") {
+            if (state === "playing") pauseGame();
+            else if (state === "paused") resumeGame();
+        } else if (e.code === "Space") {
             if (state === "idle" || state === "over") {
                 e.preventDefault();
                 startGame();

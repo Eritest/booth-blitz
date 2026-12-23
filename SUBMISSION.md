@@ -6,28 +6,19 @@ Booth Blitz
 
 ## Tagline
 
-A 60-second aim-and-reaction sprint built for a live event booth — hit the targets, dodge the bombs, chase the combo.
+The 60-second expo floor challenge — hit the targets, dodge the bombs, chase the ×5 combo.
 
 ## Inspiration
 
-Esports events are loud, crowded, and fast — the games that work on a booth floor are the ones anyone can understand in five seconds and finish in one minute. I wanted a game that a passer-by could pick up mid-conversation, play one round, and immediately want to beat the person who played before them. No tutorial, no account, no waiting: just reflexes, a leaderboard, and sixty seconds on the clock.
+Expo floors are loud, crowded, and fast — in Las Vegas, Berlin, or Austin, the games that work at a booth are the ones anyone can understand in five seconds and finish in one minute. Booth Blitz is built for that moment: a passerby steps up mid-conversation, plays one round, and immediately wants to beat the score the person before them left on the board. No tutorial, no account, no waiting — just reflexes, a leaderboard, and sixty seconds on the clock.
 
 ## What it does
 
-- **60-second arcade rounds** — targets spawn at random positions inside a bounded arena; click or tap to hit them.
-- **Three target types** — standard targets (+10), rare golden targets (+25, smaller and faster), and bombs (−15 points and a combo reset — avoid them).
-- **Combo multiplier ×1–×5** — consecutive hits without a miss raise your multiplier; a miss or a bomb drops it back to ×1.
-- **Rising tension** — spawn rate, target drift speed, and target lifetime all ramp up as the clock runs down.
-- **Instant feedback** — pop animations, floating score text, and WebAudio sound effects (different pitch for golden hits, a low thud for bombs), with a mute toggle.
-- **Booth-ready HUD** — score, time remaining with a progress bar, accuracy, and best combo, plus pause and mute controls.
-- **Local top-5 leaderboard** — enter your name after a round and see it on the board; best score persists between visits.
-- **Fully offline** — a single self-contained HTML file with zero external requests, so it runs on any booth machine with no network dependency.
+Targets spawn at random positions inside a bounded arena and drift as they age; click or tap to hit them. Blue targets are worth +10, smaller gold targets +25, and bombs cost 15 points — avoid them. The combo is the game: every 8 hits in a row raises your multiplier, up to ×5, while a miss or a bomb resets it to ×1, so accuracy matters as much as speed. Spawn rate, drift speed, and target lifetime all ramp up as the clock runs down. A booth-ready HUD shows score, time, accuracy, and best combo; the end screen grades your round (900+ earns an S), explains what to chase next, and saves your name to a local top-5 leaderboard. The whole game is one self-contained HTML file with zero network requests, so it runs on any booth machine — venue Wi-Fi cannot ruin a round.
 
 ## How I built it
 
-I built Booth Blitz with **WebStorm 2026.3.1** (JetBrains IDE). The project was formatted with WebStorm's built-in code formatter and analyzed with WebStorm's headless code inspection, using a project inspection profile covering HTML and JavaScript checks (unknown tags/attributes, unresolved variables and functions, unused symbols, ES6 conversions). The inspection found no functional issues — its findings were style-level (for example, `var` instead of `let`/`const`, and CSS selectors that are only applied dynamically from JavaScript) plus one intentional fallback, the `webkitAudioContext` prefix. The game was then verified by playing it end to end in a browser: 47 targets hit in a 60-second round with zero console errors.
-
-The game itself is a single self-contained `index.html`: vanilla HTML, CSS, and JavaScript, with no frameworks, no CDN, and no external fonts or images — all artwork is CSS and inline SVG. The game loop runs on `requestAnimationFrame`; targets drift with velocity and bounce off the arena walls, spawn on a timer that tightens as the round progresses, and show a small lifetime bar so players can read at a glance which target is about to vanish. Sound is synthesized live with the WebAudio API (no audio files). Scores and the leaderboard are stored in `localStorage`, so nothing leaves the player's browser.
+Booth Blitz was built and verified with WebStorm (JetBrains IDE): formatted with its built-in formatter and analyzed with headless code inspection, then played end to end in a browser. The game itself is vanilla HTML, CSS, and JavaScript — no frameworks, no CDN, no external fonts or images. A `requestAnimationFrame` loop drives drifting targets that bounce off the arena walls and show lifetime bars, so players can read at a glance which target is about to vanish. Sound is synthesized live with the WebAudio API (a brighter blip for gold, a low thud for bombs, with a mute toggle), scores live in `localStorage`, and nothing leaves the player's browser. Keyboard play is built in (Space to start, P/Esc to pause, M to mute), with visible focus states and a reduced-motion mode.
 
 ## What it does differently
 
